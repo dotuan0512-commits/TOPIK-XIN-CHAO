@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Luyện TOPIK</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fffcf6">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luyện TOPIK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;align-content:center;font:17px/1.55 -apple-system,system-ui,sans-serif;color:#24243a;background:#fffcf6;padding:32px 24px calc(32px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;margin:auto}img{width:84px;height:84px;border-radius:20px;display:block}h1{font-size:28px;line-height:1.15;margin:18px 0 8px}p{margin:0 0 14px}
+ol{padding-left:22px;margin:0 0 18px}li{margin:8px 0}label{font-weight:600}
+input{display:block;width:100%;font:inherit;font-size:18px;padding:13px 14px;margin:6px 0 12px;border:2px solid #e2d6c0;border-radius:14px;color:inherit;background:#fff}
+button{width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:700;background:#f07835;color:#24243a}button.nhe{background:none;color:#b0470f}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #b0470f;outline-offset:2px}#loi{color:#a8322d;min-height:1.5em}[hidden]{display:none}
+</style></head><body><main><img src="icon-180.png" alt=""><h1>Luyện TOPIK</h1>
+<section id="cai" hidden><p>Thêm app vào màn hình chính để dùng như app thường:</p>
+<ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên). Nếu không thấy, bấm nút <b>…</b> trước.</li><li>Chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.</li><li>Mở app bằng biểu tượng mới và nhập mật khẩu.</li></ol>
+<button class="nhe" id="luon">Mở luôn trong trình duyệt</button></section>
+<form id="f" hidden><label for="mk">Mật khẩu</label><input id="mk" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="mo">Mở app</button></form>
+<p id="loi" role="status"></p></main>
+<script>
+const $=s=>document.querySelector(s),noi=t=>$('#loi').textContent=t,MUOI='CbdfyEZZtr0i5gVF9mkdjw==',LAN=600000;
+const sb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function vao(){noi('Đang mở app…');await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;location.replace('app.html'+location.hash)}
+(async()=>{
+if(!('serviceWorker'in navigator)||!self.caches||!crypto.subtle){noi('Trình duyệt này chưa chạy được app. Trên iPhone, bạn hãy mở link bằng Safari.');return}
+if(await (await caches.open('khoa')).match('khoa')){try{await vao();return}catch{noi('Chưa mở được app. Bạn kiểm tra mạng rồi mở lại nhé.');return}}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(ios&&!app)$('#cai').hidden=false;else $('#f').hidden=false;
+$('#luon').onclick=()=>{$('#cai').hidden=true;$('#f').hidden=false;$('#mk').focus()};
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#mo');b.disabled=true;noi('Đang kiểm tra…');
+let m;try{const r=await fetch('m.bin',{cache:'no-store'});if(!r.ok)throw 0;m=new Uint8Array(await r.arrayBuffer())}catch{noi('Cần có mạng để mở lần đầu.');b.disabled=false;return}
+try{const g=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#mk').value.trim().toLowerCase()),'PBKDF2',false,['deriveBits']);
+const raw=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sb(MUOI),iterations:LAN},g,256);
+const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12)},k,m.slice(12));
+await (await caches.open('khoa')).put('khoa',new Response(raw))}catch{noi('Mật khẩu chưa đúng.');b.disabled=false;return}
+try{await vao()}catch{noi('Chưa mở được app. Bạn kiểm tra mạng rồi thử lại nhé.');b.disabled=false}}
+})();
+</script></body></html>
