@@ -1,5 +1,5 @@
 // Tải các file đã khóa, mở khóa trên máy rồi đưa cho app. File tải rồi được giữ lại để dùng khi không có mạng.
-const KHUNG=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const KHUNG=['./','manifest.webmanifest','logo-180.png','logo-192.png','logo-512.png'];
 const LOAI={html:'text/html;charset=utf-8',js:'text/javascript;charset=utf-8',png:'image/png',mp3:'audio/mpeg',woff2:'font/woff2',json:'application/json'};
 const G=new URL('./',self.location).href,u=p=>new URL(p,G).href;
 let K,M;
